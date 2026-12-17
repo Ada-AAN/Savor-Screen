@@ -64,6 +64,9 @@ typings/
 # dotenv environment variables file
 .env
 
+# Netlify build output
+.netlify/
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 
