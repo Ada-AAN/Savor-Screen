@@ -1,10 +1,6 @@
 import express from 'express';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const app = express();
-const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
-const publicDirectory = path.join(projectDirectory, 'public');
 const mealDbApiKey = process.env.THEMEALDB_API_KEY?.trim() || '1';
 const mealDbBaseUrl = `https://www.themealdb.com/api/json/v1/${encodeURIComponent(mealDbApiKey)}`;
 const usdaBaseUrl = 'https://api.nal.usda.gov/fdc/v1';
@@ -239,12 +235,6 @@ app.get('/api/movies/:mediaType/:id', async (req, res) => {
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'API route not found.' });
-});
-
-app.use(express.static(publicDirectory));
-
-app.get('*path', (req, res) => {
-  res.sendFile(path.join(publicDirectory, 'index.html'));
 });
 
 function getOptionalString(value) {
