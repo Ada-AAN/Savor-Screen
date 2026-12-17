@@ -1,0 +1,17 @@
+{
+  "name": "savor-screen",
+  "version": "1.0.0",
+  "description": "A recipe discovery and movie recommendation app powered by Spoonacular and TMDB.",
+  "keywords": [],
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {}
+}
