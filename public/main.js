@@ -20,6 +20,7 @@ const loadedMedia = new Map();
 let activeMediaType = 'movie';
 let routeVersion = 0;
 let recipeSearchVersion = 0;
+const routeHistory = [getCurrentRoutePath()];
 
 document.querySelectorAll('[data-nav]').forEach((link) => {
   link.addEventListener('click', () => {
@@ -30,9 +31,47 @@ document.querySelectorAll('[data-nav]').forEach((link) => {
   });
 });
 
-window.addEventListener('hashchange', renderRoute);
+window.addEventListener('hashchange', () => {
+  updateRouteHistory();
+  renderRoute();
+});
 document.addEventListener('error', handleImageError, true);
+app.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-back-fallback]');
+  if (button) navigateBack(button.dataset.backFallback);
+});
 renderRoute();
+
+function getCurrentRoutePath() {
+  return window.location.hash.slice(1).split('?')[0] || '/home';
+}
+
+function updateRouteHistory() {
+  const route = getCurrentRoutePath();
+  if (route === routeHistory[routeHistory.length - 1]) return;
+
+  const previousIndex = routeHistory.lastIndexOf(route);
+  if (previousIndex >= 0) {
+    routeHistory.splice(previousIndex + 1);
+  } else {
+    routeHistory.push(route);
+  }
+}
+
+function navigateBack(fallback) {
+  if (routeHistory.length > 1) {
+    routeHistory.pop();
+    window.location.hash = routeHistory[routeHistory.length - 1];
+    return;
+  }
+
+  routeHistory[0] = fallback;
+  window.location.hash = fallback;
+}
+
+function renderBackButton(fallback) {
+  return `<button class="back-button" type="button" data-back-fallback="${fallback}"><span aria-hidden="true">&larr;</span> Back</button>`;
+}
 
 async function renderRoute() {
   const version = ++routeVersion;
@@ -132,6 +171,7 @@ async function renderHome(version) {
 async function renderRecipes(version = routeVersion) {
   app.innerHTML = `
     <section class="explore-page" aria-labelledby="explore-title">
+      ${renderBackButton('#/home')}
       <h1 id="explore-title">Explore</h1>
       <p class="calorie-note" id="calorie-note">Calories are approximate per-serving estimates; when serving counts are missing, the estimate assumes four servings.</p>
       <form class="recipe-search" id="recipe-search">
@@ -293,6 +333,7 @@ async function renderRecipeDetail(recipeId, version) {
 
   app.innerHTML = `
     <article class="recipe-detail-page">
+      ${renderBackButton('#/recipes')}
       <section class="recipe-overview">
         <div class="recipe-intro">
           <h1>${escapeHtml(recipe.title || 'Recipe')}</h1>
@@ -328,13 +369,13 @@ async function renderRecipeDetail(recipeId, version) {
               : 'Not listed'}</dd></div>
           </dl>
         </div>
-        <p class="calorie-note" id="calorie-note"></p>
         <div class="preparation-steps">
           <h2 id="preparation-title">Preparation</h2>
           ${steps.length
             ? `<ol>${steps.map((step, index) => `<li><h3>Step ${index + 1}</h3><p>${escapeHtml(step)}</p></li>`).join('')}</ol>`
             : '<p class="section-message">Preparation steps are not available for this recipe.</p>'}
         </div>
+        <p class="calorie-note" id="calorie-note"></p>
       </section>
       <section class="similar-section" aria-labelledby="similar-title">
         <h2 id="similar-title">Similar Recipes</h2>
@@ -486,6 +527,7 @@ async function renderMovieDetail(mediaType, mediaId, version) {
 
   app.innerHTML = `
     <article class="movie-detail-page">
+      ${renderBackButton('#/recipes')}
       <div class="movie-poster">
         ${poster
           ? `<img src="${escapeHtml(poster)}" alt="Poster for ${escapeHtml(title)}">`

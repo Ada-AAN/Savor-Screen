@@ -71,6 +71,22 @@ button {
   text-underline-offset: 4px;
 }
 
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.back-button:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
 .header-divider {
   display: block;
   width: 100%;
